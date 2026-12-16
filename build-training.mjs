@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+fs.mkdirSync('dist/js/vendor',{recursive:true});fs.mkdirSync('dist/shared',{recursive:true});
+for(const p of ['style.css','assets'])fs.cpSync('public/'+p,'dist/'+p,{recursive:true});
+for(const p of ['audio','input','main','no-gestures','render','ship-models','training','vendor/qrcode'])fs.copyFileSync('public/js/'+p+'.js','dist/js/'+p+'.js');
+for(const p of ['constants','maps','physics','ships'])fs.copyFileSync('shared/'+p+'.js','dist/shared/'+p+'.js');
+fs.writeFileSync('dist/shared/study.js','export const isDownbeat=()=>false, measureAt=()=>0, measureStart=()=>0;');
+let m=fs.readFileSync('dist/js/main.js','utf8');
+m=m.replace("import { StudySong } from './study-strip.js';","class StudySong { active=false; muted=true; prime(){} stop(){} }").replace("import { BassListener, bassSettings } from './bass-input.js';","class BassListener { active=false; async stop(){} } const bassSettings={latency:0};").replace(/connect\(\);\s*requestAnimationFrame\(frame\);\s*$/,'requestAnimationFrame(frame);').replace("function requestRoom(msg) {","function requestRoom(msg) { toast('Solo entrenamiento local'); return;").replace("$('rematch').textContent = 'Partida rápida';","$('rematch').textContent = 'Repetir entrenamiento';").replace("$('rematch').onclick = quickPlay;","$('rematch').onclick = startTraining;");
+fs.writeFileSync('dist/js/main.js',m);
+let h=fs.readFileSync('public/index.html','utf8').replace('</head>','<style>#quick-play,#open-online,#study-entry,#toggle-bass,#toggle-song,#study,#music-room,a[href^="/estudio"]{display:none!important}</style></head>').replace('Vuela solo o reúne hasta cuatro pilotos.','Entrenamiento individual de vuelo.').replace('Orbit Hill · Arena 4</title>','Orbit Hill · Arena 4.2 — Flight Training</title>');
+fs.writeFileSync('dist/index.html',h);
