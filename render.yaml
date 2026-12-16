@@ -1,0 +1,12 @@
+# Render Blueprint — Orbit Hill · Arena 4 (servidor Node + WebSocket en un solo servicio).
+services:
+  - type: web
+    name: orbit-hill-arena4
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

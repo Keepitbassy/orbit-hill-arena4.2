@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080c0b">
+  <meta name="description" content="Combate espacial de doble stick. Juega en tu celular, con mando o con teclado y ratón.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Orbit Hill · Arena 4</title>
+  <link rel="preload" as="image" href="/assets/portada-orbital.webp">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Arena de combate"></canvas>
+
+  <!-- ───────────────────────────── Inicio -->
+  <section id="home" class="screen active" data-screen="home">
+    <div class="home-wrap" id="home-ui">
+      <header class="home-bar">
+        <div class="game-mark"><i class="orbit-mark" aria-hidden="true"></i> ARENA <b>4</b></div>
+        <button class="btn utility" id="open-controls" data-nav><span aria-hidden="true">◎</span> Controles</button>
+      </header>
+
+      <main class="home-main">
+        <div class="hero-copy">
+          <h1>ORBIT<br><span>HILL</span></h1>
+          <p class="hero-description">Combate espacial de doble stick.<br>Vuela solo o reúne hasta cuatro pilotos.</p>
+          <div class="home-actions">
+            <button class="btn primary launch" id="quick-play" data-room-action data-nav>
+              <span class="launch-glyph" aria-hidden="true">▶</span>
+              <span><strong>Partida rápida</strong><small>Rey de la colina contra bots</small></span>
+              <span class="action-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="btn action" id="open-online" data-nav>
+              <span class="action-icon" aria-hidden="true">⊞</span><span>Multijugador</span><span class="action-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="btn action" id="open-training" data-nav>
+              <span class="action-icon" aria-hidden="true">⊙</span><span>Entrenamiento</span><span class="action-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="hangar" id="hangar" aria-label="Elegir nave">
+          <div class="hangar-rail"><span>Hangar</span><span id="ship-count"></span></div>
+          <div class="hangar-view">
+            <canvas id="hangar-canvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="hangar-select">
+            <button class="arrow" id="ship-prev" aria-label="Nave anterior" data-nav>‹</button>
+            <b id="ship-name" aria-live="polite">Víbora</b>
+            <button class="arrow" id="ship-next" aria-label="Nave siguiente" data-nav>›</button>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="home-foot">
+        <span class="device-status" id="device-status">Mando compatible</span>
+        <a id="study-entry" href="/estudio/" data-nav hidden>Estudio musical <span aria-hidden="true">↗</span></a>
+      </footer>
+    </div>
+    <div class="overlay front-overlay" id="online-panel" hidden>
+      <section class="panel front-panel" role="dialog" aria-modal="true" aria-labelledby="online-title">
+        <header class="dialog-head">
+          <h2 id="online-title">Multijugador</h2>
+          <button class="btn close-btn" data-close-panel data-back data-nav aria-label="Cerrar">×</button>
+        </header>
+        <label class="field"><span>Nombre de piloto</span>
+          <input id="name" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="Piloto" data-nav>
+        </label>
+        <button class="btn primary" id="create" data-room-action data-nav>Crear sala</button>
+        <p class="hint">Invita con un enlace, un código o un QR. También puedes sumar mandos locales.</p>
+        <div class="panel-rule"></div>
+        <label class="field code-field" for="code"><span>Código de invitación</span></label>
+        <div class="join-row">
+          <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" data-nav>
+          <button class="btn" id="join" data-room-action data-nav>Unirse</button>
+        </div>
+        <div id="code-picker" class="code-picker" hidden role="group" aria-label="Ingresar código con mando">
+          <div class="code-keys" id="code-keys"></div>
+          <button class="btn small" id="code-done" data-nav>Listo</button>
+        </div>
+        <p class="hint message" id="home-msg" role="status"></p>
+        <button class="text-btn" id="music-room" data-room-action data-nav hidden>♪ Crear sala de estudio</button>
+      </section>
+    </div>
+    <div class="overlay front-overlay" id="controls-panel" hidden>
+      <section class="panel front-panel" role="dialog" aria-modal="true" aria-labelledby="controls-title">
+        <header class="dialog-head">
+          <h2 id="controls-title">Controles</h2>
+          <button class="btn close-btn" data-close-panel data-back data-nav aria-label="Cerrar">×</button>
+        </header>
+        <dl class="control-grid">
+          <dt>Mando</dt><dd>Stick izquierdo para mover. Stick derecho para apuntar y disparar. <kbd>LB</kbd> / <kbd>RB</kbd> o <kbd>L1</kbd> / <kbd>R1</kbd> para esquivar. <kbd>START</kbd> / <kbd>OPTIONS</kbd> para abrir el menú.</dd>
+          <dt>Pantalla táctil</dt><dd>Arrastra a la izquierda para mover y a la derecha para apuntar y disparar. Pulsa <strong>Esquiva</strong> para impulsar la nave.</dd>
+          <dt>Teclado y ratón</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para mover. Ratón para apuntar, clic para disparar. <kbd>ESPACIO</kbd> para esquivar.</dd>
+        </dl>
+        <button class="btn" id="home-sound" data-nav>Sonido activado</button>
+        <button class="btn" id="home-vibration" data-nav>Vibración activada</button>
+        <button class="btn primary" id="controls-training" data-nav>Practicar en la arena</button>
+      </section>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── Sala -->
+  <section id="lobby" class="screen" data-screen="lobby">
+    <div class="lobby-wrap">
+      <header class="lobby-head">
+        <div class="code-box">
+          <small>SALA PRIVADA</small>
+          <b id="room-code">----</b>
+        </div>
+        <div class="share">
+          <button class="btn small" id="copy-link" data-nav>Compartir enlace</button>
+          <button class="btn small" id="show-qr" aria-controls="qr-pop" aria-expanded="false" data-nav>QR</button>
+        </div>
+        <label class="field invite-field" id="invite-field" hidden>
+          <span>Enlace de invitación</span>
+          <input id="invite-url" readonly data-nav>
+        </label>
+        <div class="qr-pop" id="qr-pop" hidden>
+          <canvas id="qr"></canvas>
+          <p id="qr-note"></p>
+        </div>
+      </header>
+
+      <div class="lobby-grid">
+        <div class="panel">
+          <h2>Pilotos <small id="pilot-count">0/4</small></h2>
+          <div class="slots" id="slots"></div>
+          <p class="hint" id="pad-hint"></p>
+        </div>
+        <div class="panel settings" id="settings">
+          <h2>Partida <small id="host-note"></small></h2>
+          <div class="setting">
+            <span>Modo</span>
+            <div class="modes" id="set-mode"></div>
+            <p class="mode-blurb" id="mode-blurb"></p>
+          </div>
+          <div class="setting">
+            <span>Mapa</span>
+            <div class="chips" id="set-map"></div>
+            <p class="mode-blurb" id="map-blurb"></p>
+          </div>
+          <div class="setting" id="song-setting" hidden>
+            <span>Canción de estudio</span>
+            <div class="chips" id="set-song"></div>
+            <p class="mode-blurb" id="song-blurb"></p>
+          </div>
+          <details id="lobby-options">
+            <summary data-nav>Más opciones</summary>
+            <div class="setting row">
+              <div><span>Rondas para ganar</span><div class="chips" id="set-rounds"></div></div>
+              <div><span>Formato</span><div class="chips" id="set-teams"></div></div>
+            </div>
+            <div class="setting row">
+              <div><span>Bots en lugares libres</span><div class="chips" id="set-bots"></div></div>
+              <div><span>Dificultad</span><div class="chips" id="set-level"></div></div>
+            </div>
+            <button class="text-btn" id="song-options" aria-controls="song-setting" aria-expanded="false" data-nav hidden>♪ Añadir canción de estudio</button>
+          </details>
+        </div>
+      </div>
+
+      <footer class="lobby-foot">
+        <button class="btn" id="leave" data-nav data-back>Volver</button>
+        <p class="hint" id="lobby-msg" role="status"></p>
+        <button class="btn primary big" id="start" data-nav>Iniciar partida</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── Juego -->
+  <section id="play" class="screen" data-screen="play">
+    <div class="hud" id="hud">
+      <div class="hud-cards" id="hud-cards"></div>
+      <div class="hud-center" id="hud-center">
+        <div class="hud-round" id="hud-round"></div>
+        <div class="hud-timer" id="hud-timer"></div>
+        <div class="hud-map" id="hud-map"></div>
+      </div>
+    </div>
+    <div class="objective" id="objective" hidden>
+      <strong id="objective-title"></strong><span id="objective-detail"></span>
+      <div class="objective-meter" id="objective-meter" hidden><i id="objective-fill"></i></div>
+    </div>
+    <div class="banner" id="banner"><div class="banner-title" id="banner-title"></div><div class="banner-sub" id="banner-sub"></div></div>
+    <div class="touch-layer" id="touch-layer">
+      <span class="touch-guide move-guide" aria-hidden="true">Mover</span>
+      <span class="touch-guide aim-guide" aria-hidden="true">Disparar</span>
+      <button class="dash-btn" id="dash-btn" aria-label="Esquivar" tabindex="-1"><span aria-hidden="true">»</span><small>Esquiva</small><i id="dash-cd"></i></button>
+      <button class="tap-btn" id="tap-btn">♪<small>TOCA</small></button>
+    </div>
+    <div class="study" id="study" hidden>
+      <div class="st-sec" id="st-sec"><small id="st-kind"></small><b id="st-label"></b><span id="st-prog"></span></div>
+      <div class="st-chord"><b id="st-chord">—</b><span>→ <i id="st-next">—</i> <em id="st-in"></em></span></div>
+      <div class="st-cue" id="st-cue"><span id="st-cue-text"></span><b id="st-cue-count"></b></div>
+      <div class="st-lyric"><span id="st-lyric"></span><small id="st-lyric-next"></small></div>
+      <div class="st-score" id="st-score"></div>
+    </div>
+    <div class="flash" id="flash"></div>
+    <button class="pause-btn" id="pause-btn" aria-label="Pausa">❚❚</button>
+
+    <div class="overlay" id="pause" hidden>
+      <div class="panel overlay-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <h2 id="pause-title">Pausa</h2>
+        <p class="hint" id="pause-note">La partida en línea sigue en curso.</p>
+        <button class="btn primary" id="resume" data-nav>Seguir jugando</button>
+        <button class="btn" id="toggle-sound" data-nav>Sonido activado</button>
+        <button class="btn" id="restart-training" data-nav hidden>Reiniciar entrenamiento</button>
+        <button class="btn" id="toggle-song" data-nav hidden>🎵 Canción: sí</button>
+        <button class="btn" id="toggle-bass" data-nav hidden>🎸 Tocar con mi bajo: no</button>
+        <button class="btn" id="toggle-strict" data-nav hidden>🎯 Con el bajo cuenta: la nota y el tiempo</button>
+        <a class="btn" id="bass-setup" data-nav hidden href="/estudio/bajo.html" target="_blank" rel="noopener">⚙︎ Configurar mi bajo (entrada, sensibilidad, retraso)</a>
+        <button class="btn" id="toggle-style" data-nav hidden>🎸 Notas: caen ↓</button>
+        <button class="btn" id="toggle-highway" data-nav hidden>🎼 Pista del bajo en la arena: no</button>
+        <button class="btn" id="to-lobby" data-nav>Terminar y volver a la sala</button>
+        <button class="btn danger" id="quit" data-nav>Salir</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="results" hidden>
+      <div class="panel overlay-panel results-panel">
+        <div class="results-title" id="results-title"></div>
+        <dl class="results-brief" id="training-results" hidden>
+          <div><dt>Tiempo</dt><dd id="training-time"></dd></div>
+          <div><dt>Récord personal</dt><dd id="training-record"></dd></div>
+        </dl>
+        <div class="results-scroll" id="results-scroll"><table class="results-table" id="results-table"></table></div>
+        <div class="results-actions" id="results-actions">
+          <button class="btn primary" id="rematch" data-nav>Revancha</button>
+          <button class="btn" id="back-lobby" data-nav>Cambiar modo / mapa</button>
+          <button class="btn" id="results-quit" data-nav data-back>Volver al inicio</button>
+        </div>
+        <p class="hint" id="results-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

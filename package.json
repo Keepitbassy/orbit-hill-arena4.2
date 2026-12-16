@@ -1,0 +1,22 @@
+{
+  "name": "orbit-hill-arena4",
+  "version": "1.1.0",
+  "description": "Orbit Hill · Arena 4 — combate de naves por rondas para 4 pilotos (doble stick: táctil y mando)",
+  "main": "server/server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "start:lan": "ORBIT_LAN=1 node server/server.js",
+    "test": "node --test --test-timeout=120000 --test-reporter=spec test/*.test.js"
+  },
+  "dependencies": {
+    "ws": "8.23.0"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}

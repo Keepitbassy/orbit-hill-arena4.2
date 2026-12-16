@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+
+# Estudio local (canciones, audio y respaldos): no se publica; en Render no se sirve.
+public/estudio/
