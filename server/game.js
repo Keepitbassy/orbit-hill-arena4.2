@@ -6,7 +6,7 @@
 
 import {
   ROCK_POINTS, TAP, comboMult, RHYTHM, RHYTHM_BY_KIND, ARENA, BOMB, BULLET, CAPSULES, CAPSULE_LIFE, CAPSULE_POOL, CAPSULE_RADIUS, DT, GOLD_CHANCE,
-  HILL, KNOCKOUT, LASER, MODE_RULES, NOVA, RAPID_COOLDOWN, ROUND, SHIP, TRIPLE_SPREAD, ZONE, clamp,
+  HILL, KNOCKOUT, LASER, MODE_RULES, NOVA, RAPID_COOLDOWN, ROUND, SHIP, SHIP_HIT_RADIUS, TRIPLE_SPREAD, ZONE, clamp,
 } from '../shared/constants.js';
 import { MAP_IDS, getMap, makeEnv, mapSize, spawnPoints, CORNER_SPAWNS } from '../shared/maps.js';
 import {
@@ -557,7 +557,7 @@ export class Match {
     for (const t of this.ships.values()) {
       if (!t.alive || !this.enemies(ship, t)) continue;
       const { d } = pointSegment(t.x, t.y, ox, oy, ex, ey);
-      if (d <= SHIP.radius + LASER.width / 2) {
+      if (d <= SHIP_HIT_RADIUS + LASER.width / 2) {
         this.hitShip(t, ship, LASER.damage, Math.cos(ship.angle), Math.sin(ship.angle), LASER.knock);
       }
     }
@@ -885,7 +885,7 @@ export class Match {
           if (!t.alive || t.slot === b.owner) continue;
           const owner = this.ships.get(b.owner);
           if (owner && !this.enemies(owner, t)) continue;
-          if (Math.hypot(t.x - b.x, t.y - b.y) <= SHIP.radius + b.r) {
+          if (Math.hypot(t.x - b.x, t.y - b.y) <= SHIP_HIT_RADIUS + b.r) {
             if (t.dashT > 0) continue; // la esquiva atraviesa balas
             const l = Math.hypot(b.vx, b.vy) || 1;
             this.hitShip(t, owner, b.damage, b.vx / l, b.vy / l);

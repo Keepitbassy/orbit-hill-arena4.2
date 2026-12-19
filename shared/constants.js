@@ -38,6 +38,9 @@ export const DASH = Object.freeze({
   cooldown: 1.5,
 });
 
+// Direct shots use their own target circle; walls, pickups and hull contact use SHIP.radius.
+export const SHIP_HIT_RADIUS = 16;
+
 export const BULLET = Object.freeze({
   speed: 900,
   life: 0.9,

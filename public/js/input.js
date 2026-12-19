@@ -204,11 +204,13 @@ export class TouchSticks {
     const side = e.clientX < window.innerWidth / 2 ? 'left' : 'right';
     if (this[side]) return;
     const radius = Math.max(32, Math.min(48, Math.min(window.innerWidth, window.innerHeight) * 0.13));
-    this[side] = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, radius };
+    // Smaller footprint, same finger travel and response.
+    const displayRadius = radius * 0.75;
+    this[side] = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, radius, displayRadius };
     this.layer.setPointerCapture(e.pointerId);
     this.layer.classList.add(`stick-${side}-on`);
     const { base } = this.els[side];
-    base.style.setProperty('--stick-diameter', `${radius * 2}px`);
+    base.style.setProperty('--stick-diameter', `${displayRadius * 2}px`);
     base.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
     base.classList.add('active');
     this.moveKnob(side);
@@ -241,7 +243,7 @@ export class TouchSticks {
     const s = this[side];
     const { knob } = this.els[side];
     const v = this.vector(side);
-    knob.style.transform = `translate(${v.x * s.radius * 0.65}px, ${v.y * s.radius * 0.65}px)`;
+    knob.style.transform = `translate(${v.x * s.displayRadius * 0.65}px, ${v.y * s.displayRadius * 0.65}px)`;
   }
 
   vector(side) {

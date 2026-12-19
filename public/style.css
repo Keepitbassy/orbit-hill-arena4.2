@@ -552,7 +552,7 @@ html.touch .touch-layer { display: block; }
   top: 0; left: 0;
   width: 0; height: 0;
   opacity: 0;
-  --stick-diameter: 96px;
+  --stick-diameter: 72px;
   --stick-color: #d6fb59;
   transition: opacity .12s;
 }
@@ -572,7 +572,7 @@ html.touch .touch-layer { display: block; }
   background: #16231b4d;
   opacity: .66;
 }
-.stick .knob { width: 30px; height: 30px; top: -15px; left: -15px; background: color-mix(in srgb, var(--stick-color) 33%, transparent); }
+.stick .knob { width: 22px; height: 22px; top: -11px; left: -11px; background: color-mix(in srgb, var(--stick-color) 33%, transparent); }
 .touch-guide {
   position: absolute;
   bottom: calc(14px + var(--safe-b));
