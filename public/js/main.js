@@ -1254,7 +1254,7 @@ function songNow() {
 
 function localTick() {
   const snap = app.latest;
-  if (!snap || app.spectating) return;
+  if (!snap || app.spectating || snap.ph === 'end') return;
   const env = makeEnv(getMap(snap.map), snap.ly);
   const rows = [];
   const sNow = songNow();
@@ -1327,7 +1327,7 @@ function localTick() {
       P.ship.angle = input.aim;
     }
   }
-  if (rows.length && app.room?.playing) send({ t: 'i', s: rows });
+  if (rows.length && app.room?.playing) send({ t: 'i', code: app.code, matchNo: app.matchNo, s: rows });
 }
 
 function predictFire(P, input, env, slot) {
