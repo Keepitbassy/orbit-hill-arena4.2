@@ -219,8 +219,11 @@ export class Room {
     this.timer = null;
   }
 
-  input(clientId, list) {
-    if (!this.match || !Array.isArray(list)) return;
+  input(clientId, list, matchNo, code) {
+    if (!this.match || this.match.phase === 'end' || !Array.isArray(list)) return;
+    // Las entradas del navegador llevan la identidad de su partida. Una cola
+    // retrasada de la revancha no debe adelantar el ack de la partida nueva.
+    if ((matchNo !== undefined || code !== undefined) && (matchNo !== this.matchNo || code !== this.code)) return;
     for (const row of list.slice(0, 8)) {
       if (!Array.isArray(row)) continue;
       const [slot, seq, mx, my, aim, fire, dash, beat, tap, hold, sus] = row;
