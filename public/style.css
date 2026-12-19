@@ -552,7 +552,7 @@ html.touch .touch-layer { display: block; }
   top: 0; left: 0;
   width: 0; height: 0;
   opacity: 0;
-  --stick-diameter: 72px;
+  --stick-diameter: 57px;
   --stick-color: #d6fb59;
   transition: opacity .12s;
 }
@@ -740,6 +740,36 @@ html.pad-input .touch-guide, html.pad-input .dash-btn, html.pad-input .tap-btn {
   .st-sec span, .st-chord span, .st-cue span { font-size: 10px; }
   .st-chord b, .st-cue b { font-size: 20px; }
 }
+/* The full landscape arena uses the empty columns beside the map for its HUD. */
+#play.arena-rails .hud { inset: 0; padding: 0; }
+#play.arena-rails .hud-cards { display: contents; }
+#play.arena-rails .hud-center,
+#play.arena-rails .objective,
+#play.arena-rails .hud-card {
+  position: absolute;
+  left: calc(var(--safe-l) + 6px);
+  width: calc(var(--arena-rail) - var(--safe-l) - 6px);
+  transform: none;
+}
+#play.arena-rails .hud-center { top: calc(var(--safe-t) + 5px); }
+#play.arena-rails .hud-card { top: calc(var(--safe-t) + 46px); }
+#play.arena-rails .hud-card:nth-child(2) { top: calc(var(--safe-t) + 85px); }
+#play.arena-rails .hud-card:nth-child(n+3) {
+  left: auto;
+  right: calc(var(--safe-r) + 6px);
+  width: calc(var(--arena-rail) - var(--safe-r) - 6px);
+  top: calc(var(--safe-t) + 53px);
+}
+#play.arena-rails .hud-card:nth-child(4) { top: calc(var(--safe-t) + 92px); }
+#play.arena-rails .objective {
+  top: calc(var(--safe-t) + 125px);
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#play.arena-rails .objective-meter { width: 76%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
 }

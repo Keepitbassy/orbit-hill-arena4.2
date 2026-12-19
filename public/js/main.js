@@ -1,13 +1,14 @@
 // Orbit Hill · Arena 4 — cliente: menús, sala, red, predicción y HUD.
 
 import {
-  BOT_LEVELS, BOT_LEVEL_LABEL, BULLET, CAPSULES, COOP_MODES, DASH, HILL, RHYTHM_GAMES, DT, MAX_PILOTS, MODES, MODE_INFO, MODE_RULES,
+  ARENA, BOT_LEVELS, BOT_LEVEL_LABEL, BULLET, CAPSULES, COOP_MODES, DASH, HILL, RHYTHM_GAMES, DT, MAX_PILOTS, MODES, MODE_INFO, MODE_RULES,
   PILOT_COLORS, RAPID_COOLDOWN, ROOM_CODE_ALPHABET, ROUND_OPTIONS, SHIP, TEAM_COLORS, TEAM_LABEL, TRIPLE_SPREAD,
 } from '/shared/constants.js';
 import { MAP_CHOICES, MAP_LABEL, getMap, makeEnv, mapSize } from '/shared/maps.js';
 import { angleDelta, neutralInput, sanitizeInput, stepBullet, stepShip } from '/shared/physics.js';
 import { SHIP_MODELS } from '/shared/ships.js';
 import { Renderer, drawShipPreview } from './render.js';
+import { mobileArenaRails } from './arena-layout.js';
 import { BTN, DesktopFlight, Pads, TouchSticks, mergeInputs } from './input.js';
 import { FlightTraining } from './training.js';
 import { Sfx } from './audio.js';
@@ -1555,6 +1556,22 @@ function layoutHud() {
     const panel = annot && app.studyStyle === 'panel';
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const play = $('play');
+    const mode = app.room?.settings.mode;
+    const fixedArena = mode && !COOP_MODES.includes(mode) && !getMap(app.latest?.map).size;
+    let rails = null;
+    if (isTouch && fixedArena && !app.training && !annot && width > height) {
+      const css = getComputedStyle(document.documentElement);
+      const safe = (edge) => parseFloat(css.getPropertyValue('--safe-' + edge)) || 0;
+      rails = mobileArenaRails(width, height, { top: safe('t'), bottom: safe('b'), left: safe('l'), right: safe('r') }, ARENA);
+    }
+    play.classList.toggle('arena-rails', !!rails);
+    if (rails) {
+      play.style.setProperty('--arena-rail', rails.rail + 'px');
+      renderer.setPanel(null);
+      renderer.setInsets(rails.insets, false);
+      return;
+    }
     const top = Math.max($('hud').getBoundingClientRect().bottom, $('hud-center').getBoundingClientRect().bottom, $('objective').getBoundingClientRect().bottom) + 5;
     const ph = panel ? (height <= 520 ? 86 : 140) : 0;
     const strip = $('study').getBoundingClientRect();
