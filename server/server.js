@@ -79,7 +79,7 @@ export function createServer({ port = 8800, host = '127.0.0.1', lan = false } = 
       if (!msg || typeof msg !== 'object') return;
       switch (msg.t) {
         case 'i':
-          room?.input(client.id, msg.s);
+          room?.input(client.id, msg.s, msg.matchNo, msg.code);
           break;
         case 'create': {
           if (room) room.removeClient(client.id);
