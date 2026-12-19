@@ -240,5 +240,64 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script type="module" src="/js/main.js"></script>
+  <!-- gameplay-touch-guard: suppress browser zoom, not game camera zoom -->
+  <script>
+  (() => {
+    const inPlay = () => document.documentElement.classList.contains('in-game') && !document.querySelector('#play .overlay:not([hidden])');
+    const textEntry = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+    const clickable = 'button, a[href], [role="button"], label, summary';
+    const inside = (target, selector) => Boolean(target?.closest?.(selector));
+    const active = (event) => inPlay() && !inside(event.target, textEntry);
+    const nonPassive = { capture: true, passive: false };
+    const cancel = (event) => { if (event.cancelable) event.preventDefault(); };
+    let start = null;
+    let lastTap = null;
+
+    for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+      document.addEventListener(type, (event) => {
+        if (active(event)) cancel(event);
+      }, nonPassive);
+    }
+
+    const near = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) <= 24;
+    document.addEventListener('touchstart', (event) => {
+      if (!active(event) || event.touches.length !== 1 || inside(event.target, clickable)) {
+        start = lastTap = null;
+        return;
+      }
+      start = { point: event.touches[0], time: event.timeStamp };
+    }, { capture: true, passive: true });
+
+    document.addEventListener('touchmove', (event) => {
+      if (!active(event)) return;
+      if (event.touches.length > 1 || (typeof event.scale === 'number' && event.scale !== 1)) {
+        start = lastTap = null;
+        cancel(event);
+      } else if (start && event.touches[0] && !near(start.point, event.touches[0])) {
+        start = lastTap = null;
+      }
+    }, nonPassive);
+
+    document.addEventListener('touchend', (event) => {
+      const began = start;
+      start = null;
+      const point = event.changedTouches[0];
+      if (!active(event) || inside(event.target, clickable) || !began || !point ||
+          event.touches.length || event.timeStamp - began.time > 280 || !near(began.point, point)) {
+        lastTap = null;
+        return;
+      }
+      if (lastTap && event.timeStamp - lastTap.time < 330 &&
+          lastTap.target === event.target && near(lastTap.point, point)) {
+        cancel(event);
+        lastTap = null;
+      } else {
+        lastTap = { target: event.target, point, time: event.timeStamp };
+      }
+    }, nonPassive);
+
+    document.addEventListener('touchcancel', () => { start = lastTap = null; }, true);
+  })();
+  </script>
 </body>
 </html>
