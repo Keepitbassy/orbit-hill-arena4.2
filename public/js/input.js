@@ -207,8 +207,11 @@ export class TouchSticks {
     this[side] = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY, radius };
     this.layer.setPointerCapture(e.pointerId);
     this.layer.classList.add(`stick-${side}-on`);
-    this.els[side].base.style.setProperty('--stick-diameter', `${radius * 2}px`);
-    this.place(side);
+    const { base } = this.els[side];
+    base.style.setProperty('--stick-diameter', `${radius * 2}px`);
+    base.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    base.classList.add('active');
+    this.moveKnob(side);
   }
 
   move(e) {
@@ -217,15 +220,7 @@ export class TouchSticks {
       if (!s || s.id !== e.pointerId) continue;
       s.x = e.clientX;
       s.y = e.clientY;
-      const dx = s.x - s.ox;
-      const dy = s.y - s.oy;
-      const d = Math.hypot(dx, dy);
-      const max = s.radius * 1.24;
-      if (d > max) {
-        s.ox = s.x - (dx / d) * max;
-        s.oy = s.y - (dy / d) * max;
-      }
-      this.place(side);
+      this.moveKnob(side);
     }
   }
 
@@ -242,11 +237,9 @@ export class TouchSticks {
     }
   }
 
-  place(side) {
+  moveKnob(side) {
     const s = this[side];
-    const { base, knob } = this.els[side];
-    base.classList.add('active');
-    base.style.transform = `translate(${s.ox}px, ${s.oy}px)`;
+    const { knob } = this.els[side];
     const v = this.vector(side);
     knob.style.transform = `translate(${v.x * s.radius * 0.65}px, ${v.y * s.radius * 0.65}px)`;
   }
